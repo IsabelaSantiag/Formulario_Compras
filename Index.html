@@ -42,8 +42,8 @@
       <div class="step active" data-step="1">
         <div class="step-index">1</div>
         <div class="step-label">
-          <span class="step-title">Solicitante</span>
-          <span class="step-desc">Dados de quem solicita</span>
+          <span class="step-title">Requester / Solicitante</span>
+          <span class="step-desc">Requester's details / Dados de quem solicita</span>
         </div>
       </div>
       <div class="step-connector"></div>
@@ -51,15 +51,15 @@
         <div class="step-index">2</div>
         <div class="step-label">
           <span class="step-title">Itens</span>
-          <span class="step-desc">Materiais requisitados</span>
+          <span class="step-desc">Requested materials / Materiais requisitados</span>
         </div>
       </div>
       <div class="step-connector"></div>
       <div class="step" data-step="3">
         <div class="step-index">3</div>
         <div class="step-label">
-          <span class="step-title">Revisão</span>
-          <span class="step-desc">Confira e envie</span>
+          <span class="step-title">Revision / Revisão</span>
+          <span class="step-desc">Check and send / Confira e envie</span>
         </div>
       </div>
     </div>
@@ -77,19 +77,20 @@
           </svg>
         </div>
         <div>
-          <h2 class="card-title">Dados do Solicitante</h2>
-          <p class="card-sub">Preencha as informações institucionais de quem está requisitando a compra.</p>
+          <h2 class="card-title">Requester's Details / Dados do Solicitante</h2>
+          <p class="card-sub">Enter the institutional information of the person requesting the purchase. / Preencha as
+            informações institucionais de quem está requisitando a compra.</p>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="field">
-          <label class="lbl" for="solicitante">Solicitante <span class="req">*</span></label>
+          <label class="lbl" for="solicitante">Requester / Solicitante <span class="req">*</span></label>
           <input type="text" id="solicitante" class="inp" placeholder="Nome completo" data-testid="input-solicitante" />
           <span class="err" data-err="solicitante"></span>
         </div>
         <div class="field">
-          <label class="lbl" for="email">E-mail Corporativo <span class="req">*</span></label>
+          <label class="lbl" for="email">Corporate Email / E-mail Corporativo <span class="req">*</span></label>
           <input type="email" id="email" class="inp" placeholder="nome@instituicao.edu.br" data-testid="input-email" />
           <span class="err" data-err="email"></span>
         </div>
@@ -103,44 +104,53 @@
           <span class="err" data-err="campus"></span>
         </div>
         <div class="field">
-          <label class="lbl" for="departamento">Departamento <span class="req">*</span></label>
+          <label class="lbl" for="departamento">Department / Departamento <span class="req">*</span></label>
           <select id="departamento" class="inp" data-testid="select-departamento">
-            <option value="">Selecione o departamento</option>
-            <option>Admistração</option>
-            <option>Operacional</option>
-            <option>Acadêmico</option>
-            <option>Recepção</option>
-            <option>Secretaria</option>
-            <option>Financeiro</option>
-            <option>Tecnologia da Informação</option>
-            <option>Manutenção</option>
-            <option>Limpeza</option>
-            <option>Recursos Humanos</option>
-            <option>Marketing e Comunicação</option>
-            <option>Segurança</option>
+            <option value="">Select the department / Selecione o departamento</option>
+            <option>administration</option>
+            <option>Operational</option>
+            <option>Academic</option>
+            <option>Reception</option>
+            <option>Secretariat</option>
+            <option>Financial</option>
+            <option>IT</option>
+            <option>Human Resources</option>
+            <option>Marketing and Communication</option>
+            <option>Security</option>
+            <option>Other / Outro</option>
           </select>
           <span class="err" data-err="departamento"></span>
         </div>
+        <div class="field hidden" id="wrap-departamento-outro">
+          <label class="lbl" for="departamento-outro">
+            Specify the department / Especifique o departamento
+            <span class="req">*</span>
+          </label>
+          <input type="text" id="departamento-outro" class="inp" placeholder="Digite o nome do departamento"
+            data-testid="input-departamento-outro" />
+          <span class="err" data-err="departamento-outro"></span>
+        </div>
         <div class="field grid-span-2">
-          <label class="lbl" for="finalidade">Finalidade da Compra <span class="req">*</span></label>
+          <label class="lbl" for="finalidade">Purpose of the Purchase / Finalidade da Compra <span
+              class="req">*</span></label>
           <select id="finalidade" class="inp" data-testid="select-finalidade">
-            <option value="">Selecione a finalidade</option>
-            <option>Reposição de estoque</option>
-            <option>Uso administrativo</option>
-            <option>Uso acadêmico</option>
-            <option>Evento</option>
-            <option>Laboratório</option>
-            <option>Manutenção</option>
-            <option>Novo projeto</option>
-            <option>Infraestrutura</option>
-            <option>Tecnologia / TI</option>
-            <option>Limpeza</option>
-            <option>Outro</option>
+            <option value="">Select the purpose / Selecione a finalidade</option>
+            <option>Stock Replenishment / Reposição de estoque</option>
+            <option>Administrative Use / Uso administrativo</option>
+            <option>Academic Use / Uso acadêmico</option>
+            <option>Event / Evento</option>
+            <option>Maintenance / Manutenção</option>
+            <option>New Project / Novo projeto</option>
+            <option>Infrastructure / Infraestrutura</option>
+            <option>Technology / TI</option>
+            <option>Cleaning / Limpeza</option>
+            <option>Other / Outro</option>
           </select>
           <span class="err" data-err="finalidade"></span>
         </div>
         <div class="field grid-span-2 hidden" id="wrap-finalidade-outra">
-          <label class="lbl" for="finalidade-outra">Especifique a finalidade <span class="req">*</span></label>
+          <label class="lbl" for="finalidade-outra">Purpose of the Purchase / Especifique a finalidade <span
+              class="req">*</span></label>
           <input type="text" id="finalidade-outra" class="inp" placeholder="Descreva a finalidade específica"
             data-testid="input-finalidade-outra" />
           <span class="err" data-err="finalidade-outra"></span>
@@ -169,9 +179,9 @@
           </svg>
         </div>
         <div>
-          <h2 class="card-title">Itens da Solicitação</h2>
-          <p class="card-sub">Adicione os materiais desejados. Você pode incluir múltiplos itens em uma única
-            solicitação.</p>
+          <h2 class="card-title">Items of the Request / Itens da Solicitação</h2>
+          <p class="card-sub">Add the desired materials. You can include multiple items in a single request. / Adicione
+            os materiais desejados. Você pode incluir múltiplos itens em uma única solicitação.</p>
         </div>
       </div>
 
@@ -179,280 +189,287 @@
       <div class="item-form" id="item-form">
         <div class="section-heading">
           <div class="section-bar"></div>
-          <h3>Informações do Item</h3>
+          <h3>Items Information / Informações do Item</h3>
         </div>
         <div class="grid-2">
           <div class="field">
-            <label class="lbl" for="i-categoria">Categoria <span class="req">*</span></label>
+            <label class="lbl" for="i-categoria">Category / Categoria <span class="req">*</span></label>
             <select id="i-categoria" class="inp" data-testid="select-categoria">
-              <option value="">Selecione a categoria</option>
-              <option>Escritório</option>
-              <option>Informática</option>
-              <option>Limpeza</option>
-              <option>Laboratório</option>
-              <option>Manutenção</option>
-              <option>Alimentos e Bebidas</option>
-              <option>Móveis</option>
-              <option>Material Didático</option>
-              <option>Elétrica</option>
-              <option>Hidráulica</option>
-              <option>Segurança</option>
-              <option>Uniformes e EPI</option>
-              <option>Outros</option>
+              <option value="">Select the category / Selecione a categoria</option>
+              <option>School Supplies / Material Escolar</option>
+              <option>Didactic Materials / Material Didático</option>
+              <option>Cleaning / Limpeza</option>
+              <option>Maintenance / Manutenção</option>
+              <option>Technology / Tecnologia</option>
+              <option>Security / Segurança</option>
+              <option>Uniforms / Uniformes</option>
+              <option>Other / Outro</option>
             </select>
             <span class="err" data-err="i-categoria"></span>
           </div>
           <div class="field">
-            <label class="lbl" for="i-nome">Nome do Material <span class="req">*</span></label>
+            <label class="lbl" for="i-nome">Material Name / Nome do Material <span class="req">*</span></label>
             <input type="text" id="i-nome" class="inp" placeholder="Ex.: Papel Sulfite A4 75g"
               data-testid="input-item-nome" />
             <span class="err" data-err="i-nome"></span>
           </div>
           <div class="field">
-            <label class="lbl" for="i-qtd">Quantidade <span class="req">*</span></label>
+            <label class="lbl" for="i-qtd">Quantity / Quantidade <span class="req">*</span></label>
             <input type="number" min="1" step="1" id="i-qtd" class="inp" placeholder="Ex.: 10"
               data-testid="input-item-qtd" />
             <span class="err" data-err="i-qtd"></span>
           </div>
           <div class="field">
-            <label class="lbl" for="i-unidade">Unidade <span class="req">*</span></label>
+            <label class="lbl" for="i-unidade">Unit / Unidade <span class="req">*</span></label>
             <select id="i-unidade" class="inp" data-testid="select-item-unidade">
-              <option value="">Selecione a unidade</option>
-              <option>Unidade</option>
-              <option>Caixa</option>
-              <option>Pacote</option>
+              <option value="">Select the unit / Selecione a unidade</option>
+              <option>Unit / Unidade</option>
+              <option>Box / Caixa</option>
+              <option>Package / Pacote</option>
               <option>Kg</option>
-              <option>Litro</option>
-              <option>Metro</option>
-              <option>Rolo</option>
-              <option>Par</option>
-              <option>Fardo</option>
-              <option>Resma</option>
+              <option>Liter / Litro</option>
+              <option>Roll / Rolo</option>
+              <option>Ream / Resma</option>
+              <option>Other / Outro</option>
             </select>
             <span class="err" data-err="i-unidade"></span>
           </div>
+          <div class="field hidden" id="wrap-unidade-outra">
+            <label class="lbl" for="i-unidade-outra">
+              Specify the unit / Especifique a unidade
+              <span class="req">*</span>
+            </label>
+            <input type="text" id="i-unidade-outra" class="inp" placeholder="Ex.: Galão, Fardo, Envelope..."
+              data-testid="input-item-unidade-outra" />
+            <span class="err" data-err="i-unidade-outra"></span>
+          </div>
           <div class="field hidden" id="wrap-qtd-embalagem">
-            <label class="lbl" for="i-qtd-embalagem">Quantidade por caixa/pacote <span class="req">*</span></label>
+            <label class="lbl" for="i-qtd-embalagem">
+              Quantity per Package / Quantidade por Embalagem
+              <span class="req">*</span>
+            </label>
+
             <input type="number" min="1" step="1" id="i-qtd-embalagem" class="inp"
-              placeholder="Ex.: 500 folhas por caixa" data-testid="input-item-qtd-embalagem" />
+              placeholder="Ex.: 100 (para 100 folhas por resma)" data-testid="input-item-qtd-embalagem" />
+
             <span class="err" data-err="i-qtd-embalagem"></span>
           </div>
-        </div>
 
-        <div class="section-heading mt-lg">
-          <div class="section-bar"></div>
-          <h3>Especificações</h3>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label class="lbl" for="i-marca">Marca desejada</label>
-            <input type="text" id="i-marca" class="inp" placeholder="Ex.: Chamex" data-testid="input-item-marca" />
+          <div class="section-heading mt-lg">
+            <div class="section-bar"></div>
+            <h3>Especificações</h3>
           </div>
-          <div class="field">
-            <label class="lbl" for="i-modelo">Modelo</label>
-            <input type="text" id="i-modelo" class="inp" placeholder="Ex.: Office" data-testid="input-item-modelo" />
-          </div>
-          <div class="field">
-            <label class="lbl" for="i-cor">Cor</label>
-            <input type="text" id="i-cor" class="inp" placeholder="Ex.: Branco" data-testid="input-item-cor" />
-          </div>
-          <div class="field">
-            <label class="lbl" for="i-tamanho">Tamanho</label>
-            <input type="text" id="i-tamanho" class="inp" placeholder="Ex.: A4 / M / 15pol"
-              data-testid="input-item-tamanho" />
-          </div>
-          <div class="field grid-span-2">
-            <label class="lbl" for="i-especs">Especificações técnicas</label>
-            <textarea id="i-especs" class="inp" rows="3"
-              placeholder="Descreva detalhes técnicos importantes (voltagem, gramatura, capacidade, compatibilidade...)"
-              data-testid="input-item-especs"></textarea>
-          </div>
-        </div>
-
-        <div class="section-heading mt-lg">
-          <div class="section-bar"></div>
-          <h3>Produto Similar</h3>
-        </div>
-        <div class="field">
-          <label class="lbl">Aceita produto similar? <span class="req">*</span></label>
-          <div class="radio-group" data-testid="group-similar">
-            <label class="radio-pill">
-              <input type="radio" name="similar" value="Sim" data-testid="radio-similar-sim" />
-              <span>Sim</span>
-            </label>
-            <label class="radio-pill">
-              <input type="radio" name="similar" value="Não" data-testid="radio-similar-nao" />
-              <span>Não</span>
-            </label>
-          </div>
-          <span class="err" data-err="similar"></span>
-        </div>
-
-        <div class="section-heading mt-lg">
-          <div class="section-bar"></div>
-          <h3>Referências</h3>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label class="lbl" for="i-link1">Link 1 <span class="req">*</span></label>
-            <input type="url" id="i-link1" class="inp" placeholder="https://..." data-testid="input-link1" />
-            <span class="err" data-err="i-link1"></span>
-          </div>
-          <div class="field">
-            <label class="lbl" for="i-link2">Link 2 <span class="req">*</span></label>
-            <input type="url" id="i-link2" class="inp" placeholder="https://..." data-testid="input-link2" />
-            <span class="err" data-err="i-link2"></span>
-          </div>
-        </div>
-        <div id="extra-links"></div>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-add-link" data-testid="btn-add-link">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-          </svg>
-          Adicionar outro link
-        </button>
-
-        <div class="section-heading mt-lg">
-          <div class="section-bar"></div>
-          <h3>Anexos (links)</h3>
-          <span class="hint">Foto, catálogo, print, PDF — envie o link do arquivo (Drive, Dropbox, etc.)</span>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label class="lbl" for="i-anexo-foto">Foto (link)</label>
-            <input type="url" id="i-anexo-foto" class="inp" placeholder="https://..." data-testid="input-anexo-foto" />
-          </div>
-          <div class="field">
-            <label class="lbl" for="i-anexo-catalogo">Catálogo (link)</label>
-            <input type="url" id="i-anexo-catalogo" class="inp" placeholder="https://..."
-              data-testid="input-anexo-catalogo" />
-          </div>
-          <div class="field">
-            <label class="lbl" for="i-anexo-print">Print (link)</label>
-            <input type="url" id="i-anexo-print" class="inp" placeholder="https://..."
-              data-testid="input-anexo-print" />
-          </div>
-          <div class="field">
-            <label class="lbl" for="i-anexo-pdf">PDF (link)</label>
-            <input type="url" id="i-anexo-pdf" class="inp" placeholder="https://..." data-testid="input-anexo-pdf" />
-          </div>
-        </div>
-
-        <div class="upload-section">
-          <div class="upload-head">
-            <div>
-              <span class="upload-title">Ou envie arquivos direto</span>
-              <span class="upload-sub">Imagens (JPG, PNG, WEBP) ou PDF · até 5 MB cada</span>
+          <div class="grid-2">
+            <div class="field">
+              <label class="lbl" for="i-marca">Marca desejada</label>
+              <input type="text" id="i-marca" class="inp" placeholder="Ex.: Chamex" data-testid="input-item-marca" />
             </div>
-            <label class="btn btn-ghost btn-sm" for="i-arquivos" style="cursor:pointer;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
-              </svg>
-              Selecionar arquivos
-            </label>
-            <input type="file" id="i-arquivos" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
-              style="display:none;" data-testid="input-arquivos" />
+            <div class="field">
+              <label class="lbl" for="i-modelo">Modelo</label>
+              <input type="text" id="i-modelo" class="inp" placeholder="Ex.: Office" data-testid="input-item-modelo" />
+            </div>
+            <div class="field">
+              <label class="lbl" for="i-cor">Cor</label>
+              <input type="text" id="i-cor" class="inp" placeholder="Ex.: Branco" data-testid="input-item-cor" />
+            </div>
+            <div class="field">
+              <label class="lbl" for="i-tamanho">Tamanho</label>
+              <input type="text" id="i-tamanho" class="inp" placeholder="Ex.: A4 / M / 15pol"
+                data-testid="input-item-tamanho" />
+            </div>
+            <div class="field grid-span-2">
+              <label class="lbl" for="i-especs">Especificações técnicas</label>
+              <textarea id="i-especs" class="inp" rows="3"
+                placeholder="Descreva detalhes técnicos importantes (voltagem, gramatura, capacidade, compatibilidade...)"
+                data-testid="input-item-especs"></textarea>
+            </div>
           </div>
-          <div id="lista-arquivos" class="lista-arquivos"></div>
-        </div>
 
-        <div class="section-heading mt-lg">
-          <div class="section-bar"></div>
-          <h3>Observações</h3>
-        </div>
-        <div class="field">
-          <label class="lbl" for="i-obs">Campo livre</label>
-          <textarea id="i-obs" class="inp" rows="3" placeholder="Anotações complementares..."
-            data-testid="input-item-obs"></textarea>
-        </div>
-
-        <div class="section-heading mt-lg">
-          <div class="section-bar"></div>
-          <h3>Prioridade</h3>
-        </div>
-        <div class="field">
-          <div class="priority-group" data-testid="group-prioridade">
-            <label class="prio prio-alta">
-              <input type="radio" name="prioridade" value="Alta" data-testid="prio-alta" />
-              <span class="dot"></span>
-              <span class="lbl-txt">Alta</span>
-            </label>
-            <label class="prio prio-media">
-              <input type="radio" name="prioridade" value="Média" data-testid="prio-media" />
-              <span class="dot"></span>
-              <span class="lbl-txt">Média</span>
-            </label>
-            <label class="prio prio-baixa">
-              <input type="radio" name="prioridade" value="Baixa" data-testid="prio-baixa" />
-              <span class="dot"></span>
-              <span class="lbl-txt">Baixa</span>
-            </label>
+          <div class="section-heading mt-lg">
+            <div class="section-bar"></div>
+            <h3>Produto Similar</h3>
           </div>
-          <span class="err" data-err="prioridade"></span>
-        </div>
-        <div class="field hidden" id="wrap-urgencia">
-          <label class="lbl" for="i-urgencia">Motivo da urgência <span class="req">*</span></label>
-          <textarea id="i-urgencia" class="inp" rows="2" placeholder="Explique por que este item é urgente"
-            data-testid="input-urgencia"></textarea>
-          <span class="err" data-err="i-urgencia"></span>
-        </div>
+          <div class="field">
+            <label class="lbl">Aceita produto similar? <span class="req">*</span></label>
+            <div class="radio-group" data-testid="group-similar">
+              <label class="radio-pill">
+                <input type="radio" name="similar" value="Sim" data-testid="radio-similar-sim" />
+                <span>Sim</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="similar" value="Não" data-testid="radio-similar-nao" />
+                <span>Não</span>
+              </label>
+            </div>
+            <span class="err" data-err="similar"></span>
+          </div>
 
-        <div class="item-form-actions">
-          <button type="button" class="btn btn-ghost" id="btn-cancel-edit" data-testid="btn-cancel-edit"
-            style="display:none;">Cancelar edição</button>
-          <button type="button" class="btn btn-accent" id="btn-add-item" data-testid="btn-add-item">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <div class="section-heading mt-lg">
+            <div class="section-bar"></div>
+            <h3>Referências</h3>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="lbl" for="i-link1">Link 1 <span class="req">*</span></label>
+              <input type="url" id="i-link1" class="inp" placeholder="https://..." data-testid="input-link1" />
+              <span class="err" data-err="i-link1"></span>
+            </div>
+            <div class="field">
+              <label class="lbl" for="i-link2">Link 2 <span class="req">*</span></label>
+              <input type="url" id="i-link2" class="inp" placeholder="https://..." data-testid="input-link2" />
+              <span class="err" data-err="i-link2"></span>
+            </div>
+          </div>
+          <div id="extra-links"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-add-link" data-testid="btn-add-link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
               <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
             </svg>
-            <span id="btn-add-item-label">Adicionar Item</span>
+            Adicionar outro link
+          </button>
+
+          <div class="section-heading mt-lg">
+            <div class="section-bar"></div>
+            <h3>Anexos (links)</h3>
+            <span class="hint">Foto, catálogo, print, PDF — envie o link do arquivo (Drive, Dropbox, etc.)</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="lbl" for="i-anexo-foto">Foto (link)</label>
+              <input type="url" id="i-anexo-foto" class="inp" placeholder="https://..."
+                data-testid="input-anexo-foto" />
+            </div>
+            <div class="field">
+              <label class="lbl" for="i-anexo-catalogo">Catálogo (link)</label>
+              <input type="url" id="i-anexo-catalogo" class="inp" placeholder="https://..."
+                data-testid="input-anexo-catalogo" />
+            </div>
+            <div class="field">
+              <label class="lbl" for="i-anexo-print">Print (link)</label>
+              <input type="url" id="i-anexo-print" class="inp" placeholder="https://..."
+                data-testid="input-anexo-print" />
+            </div>
+            <div class="field">
+              <label class="lbl" for="i-anexo-pdf">PDF (link)</label>
+              <input type="url" id="i-anexo-pdf" class="inp" placeholder="https://..." data-testid="input-anexo-pdf" />
+            </div>
+          </div>
+
+          <div class="upload-section">
+            <div class="upload-head">
+              <div>
+                <span class="upload-title">Ou envie arquivos direto</span>
+                <span class="upload-sub">Imagens (JPG, PNG, WEBP) ou PDF · até 5 MB cada</span>
+              </div>
+              <label class="btn btn-ghost btn-sm" for="i-arquivos" style="cursor:pointer;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                </svg>
+                Selecionar arquivos
+              </label>
+              <input type="file" id="i-arquivos" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
+                style="display:none;" data-testid="input-arquivos" />
+            </div>
+            <div id="lista-arquivos" class="lista-arquivos"></div>
+          </div>
+
+          <div class="section-heading mt-lg">
+            <div class="section-bar"></div>
+            <h3>Observações</h3>
+          </div>
+          <div class="field">
+            <label class="lbl" for="i-obs">Campo livre</label>
+            <textarea id="i-obs" class="inp" rows="3" placeholder="Anotações complementares..."
+              data-testid="input-item-obs"></textarea>
+          </div>
+
+          <div class="section-heading mt-lg">
+            <div class="section-bar"></div>
+            <h3>Prioridade</h3>
+          </div>
+          <div class="field">
+            <div class="priority-group" data-testid="group-prioridade">
+              <label class="prio prio-alta">
+                <input type="radio" name="prioridade" value="Alta" data-testid="prio-alta" />
+                <span class="dot"></span>
+                <span class="lbl-txt">Alta</span>
+              </label>
+              <label class="prio prio-media">
+                <input type="radio" name="prioridade" value="Média" data-testid="prio-media" />
+                <span class="dot"></span>
+                <span class="lbl-txt">Média</span>
+              </label>
+              <label class="prio prio-baixa">
+                <input type="radio" name="prioridade" value="Baixa" data-testid="prio-baixa" />
+                <span class="dot"></span>
+                <span class="lbl-txt">Baixa</span>
+              </label>
+            </div>
+            <span class="err" data-err="prioridade"></span>
+          </div>
+          <div class="field hidden" id="wrap-urgencia">
+            <label class="lbl" for="i-urgencia">Motivo da urgência <span class="req">*</span></label>
+            <textarea id="i-urgencia" class="inp" rows="2" placeholder="Explique por que este item é urgente"
+              data-testid="input-urgencia"></textarea>
+            <span class="err" data-err="i-urgencia"></span>
+          </div>
+
+          <div class="item-form-actions">
+            <button type="button" class="btn btn-ghost" id="btn-cancel-edit" data-testid="btn-cancel-edit"
+              style="display:none;">Cancelar edição</button>
+            <button type="button" class="btn btn-accent" id="btn-add-item" data-testid="btn-add-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <span id="btn-add-item-label">Adicionar Item</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabela de itens -->
+        <div class="section-heading mt-xl">
+          <div class="section-bar"></div>
+          <h3>Itens Adicionados</h3>
+          <span class="counter" id="counter-itens" data-testid="counter-itens">0 itens</span>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl" id="tbl-itens">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Categoria</th>
+                <th>Qtd.</th>
+                <th>Unidade</th>
+                <th>Prioridade</th>
+                <th>Similar</th>
+                <th style="text-align:right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-itens">
+              <tr class="empty-row">
+                <td colspan="7">Nenhum item adicionado. Preencha o formulário acima e clique em <b>Adicionar Item</b>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-actions">
+          <button class="btn btn-ghost" id="btn-back-2" data-testid="btn-voltar-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+            Voltar
+          </button>
+          <button class="btn btn-primary" id="btn-next-2" data-testid="btn-avancar-2">
+            Próximo
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
           </button>
         </div>
-      </div>
-
-      <!-- Tabela de itens -->
-      <div class="section-heading mt-xl">
-        <div class="section-bar"></div>
-        <h3>Itens Adicionados</h3>
-        <span class="counter" id="counter-itens" data-testid="counter-itens">0 itens</span>
-      </div>
-      <div class="table-wrap">
-        <table class="tbl" id="tbl-itens">
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th>Categoria</th>
-              <th>Qtd.</th>
-              <th>Unidade</th>
-              <th>Prioridade</th>
-              <th>Similar</th>
-              <th style="text-align:right">Ações</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-itens">
-            <tr class="empty-row">
-              <td colspan="7">Nenhum item adicionado. Preencha o formulário acima e clique em <b>Adicionar Item</b>.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="card-actions">
-        <button class="btn btn-ghost" id="btn-back-2" data-testid="btn-voltar-2">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-              stroke-linejoin="round" />
-          </svg>
-          Voltar
-        </button>
-        <button class="btn btn-primary" id="btn-next-2" data-testid="btn-avancar-2">
-          Próximo
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-              stroke-linejoin="round" />
-          </svg>
-        </button>
-      </div>
     </section>
 
     <!-- ============= ETAPA 3 ============= -->

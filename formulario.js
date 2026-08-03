@@ -87,19 +87,44 @@ function goStep(n) {
 
 // ============ ETAPA 1 ============
 $("#finalidade").addEventListener("change", (e) => {
-  const outra = e.target.value === "Outro";
+  const outra = e.target.value === "Other / Outro";
   $("#wrap-finalidade-outra").classList.toggle("hidden", !outra);
+});
+
+const departamento = document.getElementById("departamento");
+const wrapDepartamentoOutro = document.getElementById("wrap-departamento-outro");
+
+departamento.addEventListener("change", () => {
+  if (departamento.value === "Other / Outro") {
+    wrapDepartamentoOutro.classList.remove("hidden");
+  } else {
+    wrapDepartamentoOutro.classList.add("hidden");
+    document.getElementById("departamento-outro").value = "";
+  }
+});
+
+$("#departamento").addEventListener("change", (e) => {
+  const outra = e.target.value === "Other / Outro";
+  $("#wrap-departamento-outro").classList.toggle("hidden", !outra);
+  if (!outra) {
+    $("#departamento-outro").value = "";
+    setError("departamento-outro", "");
+  }
 });
 
 $("#btn-next-1").addEventListener("click", () => {
   const panel = $("#panel-1");
   clearErrors(panel);
 
+  const departamentoSelecionado = $("#departamento").value;
+  const departamentoOutro = $("#departamento-outro").value.trim();
+
   const dados = {
     solicitante: $("#solicitante").value.trim(),
     email: $("#email").value.trim(),
     campus: $("#campus").value,
-    departamento: $("#departamento").value,
+    departamento: departamentoSelecionado === "Other / Outro" ? departamentoOutro : departamentoSelecionado,
+    departamentoOutro,
     finalidade: $("#finalidade").value,
     finalidadeOutra: $("#finalidade-outra").value.trim(),
   };
@@ -108,9 +133,12 @@ $("#btn-next-1").addEventListener("click", () => {
   if (!dados.solicitante) { setError("solicitante", "Informe o nome do solicitante."); ok = false; }
   if (!validEmail(dados.email)) { setError("email", "Informe um e-mail válido."); ok = false; }
   if (!dados.campus) { setError("campus", "Selecione o campus."); ok = false; }
-  if (!dados.departamento) { setError("departamento", "Selecione o departamento."); ok = false; }
+  if (!departamentoSelecionado) { setError("departamento", "Selecione o departamento."); ok = false; }
+  if (departamentoSelecionado === "Other / Outro" && !departamentoOutro) {
+    setError("departamento-outro", "Especifique o departamento."); ok = false;
+  }
   if (!dados.finalidade) { setError("finalidade", "Selecione a finalidade."); ok = false; }
-  if (dados.finalidade === "Outro" && !dados.finalidadeOutra) {
+  if (dados.finalidade === "Other / Outro" && !dados.finalidadeOutra) {
     setError("finalidade-outra", "Especifique a finalidade."); ok = false;
   }
 
@@ -123,7 +151,20 @@ $("#btn-next-1").addEventListener("click", () => {
 // ============ ETAPA 2 — Item form ============
 $("#i-unidade").addEventListener("change", (e) => {
   const v = e.target.value;
-  const show = (v === "Caixa" || v === "Pacote");
+
+  $("#wrap-unidade-outra").classList.toggle(
+    "hidden",
+    v !== "Other / Outro"
+  );
+
+  const show = [
+    "Box / Caixa",
+    "Package / Pacote",
+    "Kg",
+    "Liter / Litro",
+    "Ream / Resma"
+  ].includes(v);
+
   $("#wrap-qtd-embalagem").classList.toggle("hidden", !show);
 });
 
@@ -184,9 +225,18 @@ $("#btn-add-item").addEventListener("click", () => {
   if (!item.categoria) { setError("i-categoria", "Selecione a categoria."); ok = false; }
   if (!item.nome) { setError("i-nome", "Informe o nome do material."); ok = false; }
   if (!item.quantidade || Number(item.quantidade) <= 0) { setError("i-qtd", "Informe uma quantidade válida."); ok = false; }
-  if (!item.unidade) { setError("i-unidade", "Selecione a unidade."); ok = false; }
-  if ((item.unidade === "Caixa" || item.unidade === "Pacote") && (!item.qtdEmbalagem || Number(item.qtdEmbalagem) <= 0)) {
-    setError("i-qtd-embalagem", "Informe a quantidade por caixa/pacote."); ok = false;
+  if (!item.unidade) {
+    setError("i-unidade", "Selecione a unidade."); ok = false;
+  }
+  const usaEmbalagem = ["Box / Caixa", "Package / Pacote", "Kg", "Liter / Litro", "Ream / Resma"
+  ].includes(item.unidade);
+
+  if (usaEmbalagem && (!item.qtdEmbalagem || Number(item.qtdEmbalagem) <= 0)) {
+    setError(
+      "i-qtd-embalagem",
+      "Informe a quantidade por embalagem/unidade."
+    );
+    ok = false;
   }
   if (!item.similar) { setError("similar", "Informe se aceita similar."); ok = false; }
   if (!validUrl(item.link1)) { setError("i-link1", "Informe uma URL válida."); ok = false; }
@@ -348,7 +398,10 @@ window.editarItem = function (i) {
   $("#i-qtd").value = it.quantidade;
   $("#i-unidade").value = it.unidade;
   $("#i-qtd-embalagem").value = it.qtdEmbalagem || "";
-  $("#wrap-qtd-embalagem").classList.toggle("hidden", !(it.unidade === "Caixa" || it.unidade === "Pacote"));
+  const usaEmbalagem = ["Box / Caixa", "Package / Pacote", "Kg", "Liter / Litro", "Ream / Resma"
+  ].includes(it.unidade);
+
+  $("#wrap-qtd-embalagem").classList.toggle("hidden", !usaEmbalagem);
   $("#i-marca").value = it.marca;
   $("#i-modelo").value = it.modelo;
   $("#i-cor").value = it.cor;
@@ -410,8 +463,8 @@ function renderRevisao() {
     <div><dt>E-mail</dt><dd>${escapeHtml(s.email)}</dd></div>
     <div><dt>Campus</dt><dd>${escapeHtml(s.campus)}</dd></div>
     <div><dt>Departamento</dt><dd>${escapeHtml(s.departamento)}</dd></div>
-    <div style="grid-column: span 2;"><dt>Finalidade</dt><dd>${escapeHtml(s.finalidade === "Outro" ? s.finalidadeOutra : s.finalidade)}</dd></div>
-  `;
+    <div style="grid-column: span 2;"><dt>Finalidade</dt><dd>${escapeHtml(s.finalidade === "Other / Outro" ? s.finalidadeOutra : s.finalidade)}</dd></div>
+    `;
   $("#review-count").textContent = `${state.itens.length} ${state.itens.length === 1 ? "item" : "itens"}`;
 
   $("#review-itens").innerHTML = state.itens.map((it, i) => {
