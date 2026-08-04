@@ -10,7 +10,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/formulario.css" />
+  <link rel="stylesheet" href="formulario.css">
 </head>
 
 <body>
@@ -31,7 +31,7 @@
       </div>
       <div class="header-meta">
         <span class="meta-label">Protocolo</span>
-        <span class="meta-value" id="protocolo">SC-<span id="protocolo-num">------</span></span>
+        <span class="meta-value" id="protocolo">SC-<span id="protocolo-num">000000</span></span>
       </div>
     </div>
   </header>
@@ -159,7 +159,7 @@
 
       <div class="card-actions">
         <span></span>
-        <button class="btn btn-primary" id="btn-next-1" data-testid="btn-avancar-1">
+        <button type="button" class="btn btn-primary" id="btn-next-1" data-testid="btn-avancar-1">
           Próximo
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
             <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
@@ -425,51 +425,52 @@
             </button>
           </div>
         </div>
+      </div>
 
-        <!-- Tabela de itens -->
-        <div class="section-heading mt-xl">
-          <div class="section-bar"></div>
-          <h3>Itens Adicionados</h3>
-          <span class="counter" id="counter-itens" data-testid="counter-itens">0 itens</span>
-        </div>
-        <div class="table-wrap">
-          <table class="tbl" id="tbl-itens">
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Categoria</th>
-                <th>Qtd.</th>
-                <th>Unidade</th>
-                <th>Prioridade</th>
-                <th>Similar</th>
-                <th style="text-align:right">Ações</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-itens">
-              <tr class="empty-row">
-                <td colspan="7">Nenhum item adicionado. Preencha o formulário acima e clique em <b>Adicionar Item</b>.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <!-- Tabela de itens -->
+      <div class="section-heading mt-xl">
+        <div class="section-bar"></div>
+        <h3>Itens Adicionados</h3>
+        <span class="counter" id="counter-itens" data-testid="counter-itens">0 itens</span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl" id="tbl-itens">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Categoria</th>
+              <th>Qtd.</th>
+              <th>Unidade</th>
+              <th>Prioridade</th>
+              <th>Similar</th>
+              <th style="text-align:right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-itens">
+            <tr class="empty-row">
+              <td colspan="7">Nenhum item adicionado. Preencha o formulário acima e clique em <b>Adicionar Item</b>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-        <div class="card-actions">
-          <button class="btn btn-ghost" id="btn-back-2" data-testid="btn-voltar-2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                stroke-linejoin="round" />
-            </svg>
-            Voltar
-          </button>
-          <button class="btn btn-primary" id="btn-next-2" data-testid="btn-avancar-2">
-            Próximo
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                stroke-linejoin="round" />
-            </svg>
-          </button>
-        </div>
+      <div class="card-actions">
+        <button type="button" class="btn btn-ghost" id="btn-back-2" data-testid="btn-voltar-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+          Voltar
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-next-2" data-testid="btn-avancar-2">
+          Próximo
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
     </section>
 
     <!-- ============= ETAPA 3 ============= -->
@@ -498,14 +499,14 @@
       </div>
 
       <div class="card-actions">
-        <button class="btn btn-ghost" id="btn-back-3" data-testid="btn-voltar-3">
+        <button type="button" class="btn btn-ghost" id="btn-back-3" data-testid="btn-voltar-3">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
             <path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
               stroke-linejoin="round" />
           </svg>
           Voltar
         </button>
-        <button class="btn btn-primary btn-lg" id="btn-enviar" data-testid="btn-enviar">
+        <button type="button" class="btn btn-primary btn-lg" id="btn-enviar" data-testid="btn-enviar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
             <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round"
               stroke-linejoin="round" />
@@ -532,7 +533,8 @@
       <h3>Solicitação Enviada</h3>
       <p>Sua solicitação foi registrada com sucesso na planilha institucional.</p>
       <p class="modal-protocol">Protocolo: <b id="modal-protocol"></b></p>
-      <button class="btn btn-primary" id="btn-nova" data-testid="btn-nova-solicitacao">Nova Solicitação</button>
+      <button type="button" class="btn btn-primary" id="btn-nova" data-testid="btn-nova-solicitacao">Nova
+        Solicitação</button>
     </div>
   </div>
 
@@ -542,7 +544,7 @@
     <span>Versão 1.0</span>
   </footer>
 
-  <script src="/formulario.js"></script>
+  <script src="formulario.js"></script>
 </body>
 
 </html>

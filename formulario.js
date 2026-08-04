@@ -2,9 +2,9 @@
    Sistema de Compras — Lógica do formulário
    ============================================================ */
 
-// ⚙️  CONFIGURAÇÃO: cole aqui a URL do seu Google Apps Script Web App
-//    (após publicar como Web App — veja /apps-script-code.gs)
+// URL do Google Apps Script Web App
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxmErXfRFXw0YfyiKsBJaV1rndmKOVEGYrAJPPv1CicpteO_ZaFmrP6r9C8TL5D8We5/exec";
+
 // ============ ESTADO ============
 const state = {
   step: 1,
@@ -18,9 +18,7 @@ const state = {
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const ACCEPTED_MIMES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
-
-document.getElementById("protocolo-num").textContent = state.protocolo;
-document.getElementById("year").textContent = new Date().getFullYear();
+const UNIDADES_COM_EMBALAGEM = ["Box / Caixa", "Package / Pacote", "Kg", "Liter / Litro", "Ream / Resma"];
 
 // ============ HELPERS ============
 const $ = (sel) => document.querySelector(sel);
@@ -67,6 +65,29 @@ function validEmail(v) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 }
 
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result;
+      const base64 = result.substring(result.indexOf(",") + 1);
+      resolve(base64);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 // ============ NAVEGAÇÃO ENTRE ETAPAS ============
 function goStep(n) {
   state.step = n;
@@ -81,118 +102,126 @@ function goStep(n) {
   });
 
   window.scrollTo({ top: 0, behavior: "smooth" });
-
   if (n === 3) renderRevisao();
 }
 
 // ============ ETAPA 1 ============
-$("#finalidade").addEventListener("change", (e) => {
-  const outra = e.target.value === "Other / Outro";
-  $("#wrap-finalidade-outra").classList.toggle("hidden", !outra);
-});
+function initEtapa1() {
+  $("#finalidade").addEventListener("change", (e) => {
+    const outra = e.target.value === "Other / Outro";
+    $("#wrap-finalidade-outra").classList.toggle("hidden", !outra);
+    if (!outra) {
+      $("#finalidade-outra").value = "";
+      setError("finalidade-outra", "");
+    }
+  });
 
-const departamento = document.getElementById("departamento");
-const wrapDepartamentoOutro = document.getElementById("wrap-departamento-outro");
+  $("#departamento").addEventListener("change", (e) => {
+    const outra = e.target.value === "Other / Outro";
+    $("#wrap-departamento-outro").classList.toggle("hidden", !outra);
+    if (!outra) {
+      $("#departamento-outro").value = "";
+      setError("departamento-outro", "");
+    }
+  });
 
-departamento.addEventListener("change", () => {
-  if (departamento.value === "Other / Outro") {
-    wrapDepartamentoOutro.classList.remove("hidden");
-  } else {
-    wrapDepartamentoOutro.classList.add("hidden");
-    document.getElementById("departamento-outro").value = "";
-  }
-});
+  $("#btn-next-1").addEventListener("click", () => {
+    const panel = $("#panel-1");
+    clearErrors(panel);
 
-$("#departamento").addEventListener("change", (e) => {
-  const outra = e.target.value === "Other / Outro";
-  $("#wrap-departamento-outro").classList.toggle("hidden", !outra);
-  if (!outra) {
-    $("#departamento-outro").value = "";
-    setError("departamento-outro", "");
-  }
-});
+    const departamentoSelecionado = $("#departamento").value;
+    const departamentoOutro = $("#departamento-outro").value.trim();
+    const finalidadeSelecionada = $("#finalidade").value;
+    const finalidadeOutra = $("#finalidade-outra").value.trim();
 
-$("#btn-next-1").addEventListener("click", () => {
-  const panel = $("#panel-1");
-  clearErrors(panel);
+    const dados = {
+      solicitante: $("#solicitante").value.trim(),
+      email: $("#email").value.trim(),
+      campus: $("#campus").value,
+      departamento: departamentoSelecionado === "Other / Outro" ? departamentoOutro : departamentoSelecionado,
+      departamentoOutro,
+      finalidade: finalidadeSelecionada,
+      finalidadeOutra,
+    };
 
-  const departamentoSelecionado = $("#departamento").value;
-  const departamentoOutro = $("#departamento-outro").value.trim();
+    let ok = true;
+    if (!dados.solicitante) { setError("solicitante", "Informe o nome do solicitante."); ok = false; }
+    if (!validEmail(dados.email)) { setError("email", "Informe um e-mail válido."); ok = false; }
+    if (!dados.campus) { setError("campus", "Selecione o campus."); ok = false; }
+    if (!departamentoSelecionado) { setError("departamento", "Selecione o departamento."); ok = false; }
+    if (departamentoSelecionado === "Other / Outro" && !departamentoOutro) {
+      setError("departamento-outro", "Especifique o departamento."); ok = false;
+    }
+    if (!finalidadeSelecionada) { setError("finalidade", "Selecione a finalidade."); ok = false; }
+    if (finalidadeSelecionada === "Other / Outro" && !finalidadeOutra) {
+      setError("finalidade-outra", "Especifique a finalidade."); ok = false;
+    }
 
-  const dados = {
-    solicitante: $("#solicitante").value.trim(),
-    email: $("#email").value.trim(),
-    campus: $("#campus").value,
-    departamento: departamentoSelecionado === "Other / Outro" ? departamentoOutro : departamentoSelecionado,
-    departamentoOutro,
-    finalidade: $("#finalidade").value,
-    finalidadeOutra: $("#finalidade-outra").value.trim(),
-  };
+    if (!ok) { toast("Verifique os campos destacados.", "error"); return; }
 
-  let ok = true;
-  if (!dados.solicitante) { setError("solicitante", "Informe o nome do solicitante."); ok = false; }
-  if (!validEmail(dados.email)) { setError("email", "Informe um e-mail válido."); ok = false; }
-  if (!dados.campus) { setError("campus", "Selecione o campus."); ok = false; }
-  if (!departamentoSelecionado) { setError("departamento", "Selecione o departamento."); ok = false; }
-  if (departamentoSelecionado === "Other / Outro" && !departamentoOutro) {
-    setError("departamento-outro", "Especifique o departamento."); ok = false;
-  }
-  if (!dados.finalidade) { setError("finalidade", "Selecione a finalidade."); ok = false; }
-  if (dados.finalidade === "Other / Outro" && !dados.finalidadeOutra) {
-    setError("finalidade-outra", "Especifique a finalidade."); ok = false;
-  }
-
-  if (!ok) { toast("Verifique os campos destacados.", "error"); return; }
-
-  state.solicitante = dados;
-  goStep(2);
-});
+    state.solicitante = dados;
+    goStep(2);
+  });
+}
 
 // ============ ETAPA 2 — Item form ============
-$("#i-unidade").addEventListener("change", (e) => {
-  const v = e.target.value;
-
-  $("#wrap-unidade-outra").classList.toggle(
-    "hidden",
-    v !== "Other / Outro"
-  );
-
-  const show = [
-    "Box / Caixa",
-    "Package / Pacote",
-    "Kg",
-    "Liter / Litro",
-    "Ream / Resma"
-  ].includes(v);
-
-  $("#wrap-qtd-embalagem").classList.toggle("hidden", !show);
-});
-
-document.querySelectorAll('input[name="prioridade"]').forEach(r => {
-  r.addEventListener("change", (e) => {
-    $("#wrap-urgencia").classList.toggle("hidden", e.target.value !== "Alta");
+function initEtapa2() {
+  $("#i-unidade").addEventListener("change", (e) => {
+    const v = e.target.value;
+    const outra = v === "Other / Outro";
+    $("#wrap-unidade-outra").classList.toggle("hidden", !outra);
+    if (!outra) {
+      $("#i-unidade-outra").value = "";
+      setError("i-unidade-outra", "");
+    }
+    const show = UNIDADES_COM_EMBALAGEM.includes(v);
+    $("#wrap-qtd-embalagem").classList.toggle("hidden", !show);
+    if (!show) {
+      $("#i-qtd-embalagem").value = "";
+      setError("i-qtd-embalagem", "");
+    }
   });
-});
 
-$("#btn-add-link").addEventListener("click", () => {
-  state.extraLinks += 1;
-  const idx = state.extraLinks;
-  const wrap = document.createElement("div");
-  wrap.className = "field";
-  wrap.style.marginTop = "12px";
-  wrap.innerHTML = `
-    <label class="lbl">Link ${2 + idx}</label>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <input type="url" class="inp extra-link" placeholder="https://..." data-testid="input-extra-link-${idx}" />
-      <button type="button" class="icon-btn danger" onclick="this.parentElement.parentElement.remove()" title="Remover">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-      </button>
-    </div>
-  `;
-  $("#extra-links").appendChild(wrap);
-});
+  document.querySelectorAll('input[name="prioridade"]').forEach(r => {
+    r.addEventListener("change", (e) => {
+      $("#wrap-urgencia").classList.toggle("hidden", e.target.value !== "Alta");
+    });
+  });
 
-$("#btn-add-item").addEventListener("click", () => {
+  $("#btn-add-link").addEventListener("click", () => {
+    state.extraLinks += 1;
+    const idx = state.extraLinks;
+    const wrap = document.createElement("div");
+    wrap.className = "field";
+    wrap.style.marginTop = "12px";
+    wrap.innerHTML = `
+      <label class="lbl">Link ${2 + idx}</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="url" class="inp extra-link" placeholder="https://..." data-testid="input-extra-link-${idx}" />
+        <button type="button" class="icon-btn danger" title="Remover">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    `;
+    wrap.querySelector("button").addEventListener("click", () => wrap.remove());
+    $("#extra-links").appendChild(wrap);
+  });
+
+  $("#btn-add-item").addEventListener("click", onAddItem);
+  $("#btn-cancel-edit").addEventListener("click", onCancelEdit);
+  $("#i-arquivos").addEventListener("change", onArquivosChange);
+
+  $("#btn-back-2").addEventListener("click", () => goStep(1));
+  $("#btn-next-2").addEventListener("click", () => {
+    if (state.itens.length === 0) {
+      toast("Adicione ao menos 1 item à solicitação.", "error");
+      return;
+    }
+    goStep(3);
+  });
+}
+
+function onAddItem() {
   const panel = $("#panel-2");
   clearErrors(panel);
 
@@ -201,6 +230,7 @@ $("#btn-add-item").addEventListener("click", () => {
     nome: $("#i-nome").value.trim(),
     quantidade: $("#i-qtd").value,
     unidade: $("#i-unidade").value,
+    unidadeOutra: $("#i-unidade-outra").value.trim(),
     qtdEmbalagem: $("#i-qtd-embalagem").value,
     marca: $("#i-marca").value.trim(),
     modelo: $("#i-modelo").value.trim(),
@@ -225,18 +255,13 @@ $("#btn-add-item").addEventListener("click", () => {
   if (!item.categoria) { setError("i-categoria", "Selecione a categoria."); ok = false; }
   if (!item.nome) { setError("i-nome", "Informe o nome do material."); ok = false; }
   if (!item.quantidade || Number(item.quantidade) <= 0) { setError("i-qtd", "Informe uma quantidade válida."); ok = false; }
-  if (!item.unidade) {
-    setError("i-unidade", "Selecione a unidade."); ok = false;
+  if (!item.unidade) { setError("i-unidade", "Selecione a unidade."); ok = false; }
+  if (item.unidade === "Other / Outro" && !item.unidadeOutra) {
+    setError("i-unidade-outra", "Especifique a unidade."); ok = false;
   }
-  const usaEmbalagem = ["Box / Caixa", "Package / Pacote", "Kg", "Liter / Litro", "Ream / Resma"
-  ].includes(item.unidade);
-
+  const usaEmbalagem = UNIDADES_COM_EMBALAGEM.includes(item.unidade);
   if (usaEmbalagem && (!item.qtdEmbalagem || Number(item.qtdEmbalagem) <= 0)) {
-    setError(
-      "i-qtd-embalagem",
-      "Informe a quantidade por embalagem/unidade."
-    );
-    ok = false;
+    setError("i-qtd-embalagem", "Informe a quantidade por embalagem."); ok = false;
   }
   if (!item.similar) { setError("similar", "Informe se aceita similar."); ok = false; }
   if (!validUrl(item.link1)) { setError("i-link1", "Informe uma URL válida."); ok = false; }
@@ -259,23 +284,24 @@ $("#btn-add-item").addEventListener("click", () => {
 
   resetItemForm();
   renderTabela();
-});
+}
 
-$("#btn-cancel-edit").addEventListener("click", () => {
+function onCancelEdit() {
   state.editingIndex = -1;
   $("#btn-cancel-edit").style.display = "none";
   $("#btn-add-item-label").textContent = "Adicionar Item";
   resetItemForm();
   toast("Edição cancelada.");
-});
+}
 
 function resetItemForm() {
-  const ids = ["i-categoria", "i-nome", "i-qtd", "i-unidade", "i-qtd-embalagem", "i-marca", "i-modelo", "i-cor",
-    "i-tamanho", "i-especs", "i-link1", "i-link2", "i-anexo-foto", "i-anexo-catalogo", "i-anexo-print",
-    "i-anexo-pdf", "i-obs", "i-urgencia"];
+  const ids = ["i-categoria", "i-nome", "i-qtd", "i-unidade", "i-unidade-outra", "i-qtd-embalagem",
+    "i-marca", "i-modelo", "i-cor", "i-tamanho", "i-especs", "i-link1", "i-link2",
+    "i-anexo-foto", "i-anexo-catalogo", "i-anexo-print", "i-anexo-pdf", "i-obs", "i-urgencia"];
   ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   document.querySelectorAll('input[name="similar"]').forEach(r => r.checked = false);
   document.querySelectorAll('input[name="prioridade"]').forEach(r => r.checked = false);
+  $("#wrap-unidade-outra").classList.add("hidden");
   $("#wrap-qtd-embalagem").classList.add("hidden");
   $("#wrap-urgencia").classList.add("hidden");
   $("#extra-links").innerHTML = "";
@@ -287,9 +313,9 @@ function resetItemForm() {
 }
 
 // ============ UPLOAD DE ARQUIVOS ============
-$("#i-arquivos").addEventListener("change", async (e) => {
+async function onArquivosChange(e) {
   const files = [...e.target.files];
-  e.target.value = ""; // permite selecionar o mesmo arquivo de novo
+  e.target.value = "";
   for (const f of files) {
     if (!ACCEPTED_MIMES.includes(f.type)) {
       toast(`"${f.name}": tipo não aceito (apenas JPG, PNG, WEBP, PDF).`, "error");
@@ -312,26 +338,6 @@ $("#i-arquivos").addEventListener("change", async (e) => {
     }
   }
   renderListaArquivos();
-});
-
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result;
-      // remove data:...;base64, prefix
-      const base64 = result.substring(result.indexOf(",") + 1);
-      resolve(base64);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-function formatSize(bytes) {
-  if (bytes < 1024) return bytes + " B";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
 }
 
 function renderListaArquivos() {
@@ -345,18 +351,22 @@ function renderListaArquivos() {
         ${icon}
         <span class="fname">${escapeHtml(a.filename)}</span>
         <span class="fsize">${formatSize(a.size)}</span>
-        <button type="button" onclick="removerArquivo(${i})" title="Remover" data-testid="btn-remover-arquivo-${i}">
+        <button type="button" data-remover="${i}" title="Remover" data-testid="btn-remover-arquivo-${i}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         </button>
       </div>
     `;
   }).join("");
+  lst.querySelectorAll("button[data-remover]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.remover);
+      state.arquivos.splice(i, 1);
+      renderListaArquivos();
+    });
+  });
 }
-window.removerArquivo = function (i) {
-  state.arquivos.splice(i, 1);
-  renderListaArquivos();
-};
 
+// ============ TABELA DE ITENS ============
 function renderTabela() {
   const tbody = $("#tbody-itens");
   $("#counter-itens").textContent = `${state.itens.length} ${state.itens.length === 1 ? "item" : "itens"}`;
@@ -367,20 +377,21 @@ function renderTabela() {
   tbody.innerHTML = state.itens.map((it, i) => {
     const prioClass = it.prioridade === "Alta" ? "badge-alta" : it.prioridade === "Média" ? "badge-media" : "badge-baixa";
     const simClass = it.similar === "Sim" ? "badge-sim" : "badge-nao";
+    const unidadeExibida = it.unidade === "Other / Outro" && it.unidadeOutra ? it.unidadeOutra : it.unidade;
     return `
       <tr>
         <td><b>${escapeHtml(it.nome)}</b></td>
         <td>${escapeHtml(it.categoria)}</td>
         <td>${escapeHtml(it.quantidade)}</td>
-        <td>${escapeHtml(it.unidade)}</td>
+        <td>${escapeHtml(unidadeExibida)}</td>
         <td><span class="badge ${prioClass}">${escapeHtml(it.prioridade)}</span></td>
         <td><span class="badge ${simClass}">${escapeHtml(it.similar)}</span></td>
         <td>
           <div class="row-actions">
-            <button class="icon-btn" title="Editar" onclick="editarItem(${i})" data-testid="edit-item-${i}">
+            <button class="icon-btn" title="Editar" data-editar="${i}" data-testid="edit-item-${i}">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <button class="icon-btn danger" title="Remover" onclick="removerItem(${i})" data-testid="remove-item-${i}">
+            <button class="icon-btn danger" title="Remover" data-remover="${i}" data-testid="remove-item-${i}">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
@@ -388,29 +399,46 @@ function renderTabela() {
       </tr>
     `;
   }).join("");
+
+  tbody.querySelectorAll("button[data-editar]").forEach(btn => {
+    btn.addEventListener("click", () => editarItem(Number(btn.dataset.editar)));
+  });
+  tbody.querySelectorAll("button[data-remover]").forEach(btn => {
+    btn.addEventListener("click", () => removerItem(Number(btn.dataset.remover)));
+  });
 }
 
-window.editarItem = function (i) {
+function editarItem(i) {
   const it = state.itens[i];
   state.editingIndex = i;
   $("#i-categoria").value = it.categoria;
   $("#i-nome").value = it.nome;
   $("#i-qtd").value = it.quantidade;
   $("#i-unidade").value = it.unidade;
-  $("#i-qtd-embalagem").value = it.qtdEmbalagem || "";
-  const usaEmbalagem = ["Box / Caixa", "Package / Pacote", "Kg", "Liter / Litro", "Ream / Resma"
-  ].includes(it.unidade);
 
+  const usaOutra = it.unidade === "Other / Outro";
+  $("#wrap-unidade-outra").classList.toggle("hidden", !usaOutra);
+  $("#i-unidade-outra").value = it.unidadeOutra || "";
+
+  const usaEmbalagem = UNIDADES_COM_EMBALAGEM.includes(it.unidade);
   $("#wrap-qtd-embalagem").classList.toggle("hidden", !usaEmbalagem);
-  $("#i-marca").value = it.marca;
-  $("#i-modelo").value = it.modelo;
-  $("#i-cor").value = it.cor;
-  $("#i-tamanho").value = it.tamanho;
-  $("#i-especs").value = it.especificacoes;
-  document.querySelector(`input[name="similar"][value="${it.similar}"]`)?.click();
-  document.querySelector(`input[name="similar"][value="${it.similar}"]`) && (document.querySelector(`input[name="similar"][value="${it.similar}"]`).checked = true);
-  $("#i-link1").value = it.link1;
-  $("#i-link2").value = it.link2;
+  $("#i-qtd-embalagem").value = it.qtdEmbalagem || "";
+
+  $("#i-marca").value = it.marca || "";
+  $("#i-modelo").value = it.modelo || "";
+  $("#i-cor").value = it.cor || "";
+  $("#i-tamanho").value = it.tamanho || "";
+  $("#i-especs").value = it.especificacoes || "";
+
+  // Radio "similar"
+  document.querySelectorAll('input[name="similar"]').forEach(r => r.checked = false);
+  if (it.similar) {
+    const r = document.querySelector(`input[name="similar"][value="${it.similar}"]`);
+    if (r) r.checked = true;
+  }
+
+  $("#i-link1").value = it.link1 || "";
+  $("#i-link2").value = it.link2 || "";
   $("#extra-links").innerHTML = "";
   state.extraLinks = 0;
   (it.linksExtras || []).forEach(link => {
@@ -425,35 +453,30 @@ window.editarItem = function (i) {
   state.arquivos = [...(it.arquivos || [])];
   renderListaArquivos();
   $("#i-obs").value = it.observacoes || "";
+
+  // Radio "prioridade" + urgência
+  document.querySelectorAll('input[name="prioridade"]').forEach(r => r.checked = false);
+  $("#wrap-urgencia").classList.add("hidden");
   if (it.prioridade) {
     const r = document.querySelector(`input[name="prioridade"][value="${it.prioridade}"]`);
-    if (r) { r.checked = true; r.dispatchEvent(new Event("change")); }
+    if (r) {
+      r.checked = true;
+      if (it.prioridade === "Alta") $("#wrap-urgencia").classList.remove("hidden");
+    }
   }
   $("#i-urgencia").value = it.urgencia || "";
+
   $("#btn-cancel-edit").style.display = "inline-flex";
   $("#btn-add-item-label").textContent = "Salvar alterações";
   window.scrollTo({ top: 0, behavior: "smooth" });
-};
+}
 
-window.removerItem = function (i) {
+function removerItem(i) {
   if (!confirm("Remover este item da solicitação?")) return;
   state.itens.splice(i, 1);
   renderTabela();
   toast("Item removido.", "info");
-};
-
-function escapeHtml(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-
-$("#btn-back-2").addEventListener("click", () => goStep(1));
-$("#btn-next-2").addEventListener("click", () => {
-  if (state.itens.length === 0) {
-    toast("Adicione ao menos 1 item à solicitação.", "error");
-    return;
-  }
-  goStep(3);
-});
 
 // ============ ETAPA 3 — Revisão ============
 function renderRevisao() {
@@ -464,7 +487,7 @@ function renderRevisao() {
     <div><dt>Campus</dt><dd>${escapeHtml(s.campus)}</dd></div>
     <div><dt>Departamento</dt><dd>${escapeHtml(s.departamento)}</dd></div>
     <div style="grid-column: span 2;"><dt>Finalidade</dt><dd>${escapeHtml(s.finalidade === "Other / Outro" ? s.finalidadeOutra : s.finalidade)}</dd></div>
-    `;
+  `;
   $("#review-count").textContent = `${state.itens.length} ${state.itens.length === 1 ? "item" : "itens"}`;
 
   $("#review-itens").innerHTML = state.itens.map((it, i) => {
@@ -477,6 +500,7 @@ function renderRevisao() {
     ].filter(Boolean);
     const arquivos = it.arquivos || [];
     const prioClass = it.prioridade === "Alta" ? "badge-alta" : it.prioridade === "Média" ? "badge-media" : "badge-baixa";
+    const unidadeExibida = it.unidade === "Other / Outro" && it.unidadeOutra ? it.unidadeOutra : it.unidade;
     return `
       <div class="review-item">
         <div class="review-item-head">
@@ -488,7 +512,7 @@ function renderRevisao() {
         </div>
         <div class="review-item-body">
           <div><dt>Categoria</dt><dd>${escapeHtml(it.categoria)}</dd></div>
-          <div><dt>Quantidade</dt><dd>${escapeHtml(it.quantidade)} ${escapeHtml(it.unidade)}${it.qtdEmbalagem ? ` (${escapeHtml(it.qtdEmbalagem)} por ${escapeHtml(it.unidade).toLowerCase()})` : ""}</dd></div>
+          <div><dt>Quantidade</dt><dd>${escapeHtml(it.quantidade)} ${escapeHtml(unidadeExibida)}${it.qtdEmbalagem ? ` (${escapeHtml(it.qtdEmbalagem)} por ${escapeHtml(unidadeExibida).toLowerCase()})` : ""}</dd></div>
           <div><dt>Aceita similar</dt><dd>${escapeHtml(it.similar)}</dd></div>
           ${it.marca ? `<div><dt>Marca</dt><dd>${escapeHtml(it.marca)}</dd></div>` : ""}
           ${it.modelo ? `<div><dt>Modelo</dt><dd>${escapeHtml(it.modelo)}</dd></div>` : ""}
@@ -506,54 +530,52 @@ function renderRevisao() {
   }).join("");
 }
 
-$("#btn-back-3").addEventListener("click", () => goStep(2));
-
 // ============ ENVIO ============
-$("#btn-enviar").addEventListener("click", async () => {
-  const btn = $("#btn-enviar");
-  btn.disabled = true;
-  btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="animation:spin 1s linear infinite;"><path d="M12 2a10 10 0 019 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg> Enviando...`;
+function initEtapa3() {
+  $("#btn-back-3").addEventListener("click", () => goStep(2));
 
-  const payload = {
-    protocolo: state.protocolo,
-    dataEnvio: new Date().toISOString(),
-    solicitante: state.solicitante,
-    itens: state.itens,
-  };
+  $("#btn-enviar").addEventListener("click", async () => {
+    const btn = $("#btn-enviar");
+    btn.disabled = true;
+    const btnOriginalHtml = btn.innerHTML;
+    btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="animation:spin 1s linear infinite;"><path d="M12 2a10 10 0 019 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg> Enviando...`;
 
-  try {
-    if (!GOOGLE_SCRIPT_URL) {
-      // Modo demonstração — mostra sucesso mesmo sem URL configurada
-      console.log("[MODO DEMO] Payload que seria enviado ao Google Sheets:", payload);
-      await new Promise(r => setTimeout(r, 900));
-      showSuccessModal(state.protocolo);
-      toast("Modo demonstração: dados exibidos no console.", "info");
-    } else {
-      // Envio real ao Google Apps Script (text/plain evita preflight CORS)
-      const res = await fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        mode: "cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.status === "error") {
-        throw new Error(data.message || "Erro no servidor.");
+    const payload = {
+      protocolo: state.protocolo,
+      dataEnvio: new Date().toISOString(),
+      solicitante: state.solicitante,
+      itens: state.itens,
+    };
+
+    try {
+      if (!GOOGLE_SCRIPT_URL) {
+        console.log("[MODO DEMO] Payload que seria enviado ao Google Sheets:", payload);
+        await new Promise(r => setTimeout(r, 900));
+        showSuccessModal(state.protocolo);
+        toast("Modo demonstração: dados exibidos no console.", "info");
+      } else {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.status === "error") {
+          throw new Error(data.message || "Erro no servidor.");
+        }
+        showSuccessModal(state.protocolo);
       }
-      showSuccessModal(state.protocolo);
+    } catch (err) {
+      console.error(err);
+      toast("Falha ao enviar: " + err.message, "error");
+      btn.disabled = false;
+      btn.innerHTML = btnOriginalHtml;
     }
-  } catch (err) {
-    console.error(err);
-    toast("Falha ao enviar: " + err.message, "error");
-    btn.disabled = false;
-    btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Enviar Solicitação`;
-  }
-});
+  });
 
-// Spinner CSS
-const styleEl = document.createElement("style");
-styleEl.textContent = `@keyframes spin { to { transform: rotate(360deg); } }`;
-document.head.appendChild(styleEl);
+  $("#btn-nova").addEventListener("click", () => location.reload());
+}
 
 function showSuccessModal(protocolo) {
   $("#modal-protocol").textContent = "SC-" + protocolo;
@@ -561,6 +583,11 @@ function showSuccessModal(protocolo) {
   $("#success-modal").setAttribute("aria-hidden", "false");
 }
 
-$("#btn-nova").addEventListener("click", () => {
-  location.reload();
+// ============ BOOT ============
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("protocolo-num").textContent = state.protocolo;
+  document.getElementById("year").textContent = new Date().getFullYear();
+  initEtapa1();
+  initEtapa2();
+  initEtapa3();
 });
