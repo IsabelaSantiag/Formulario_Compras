@@ -31,6 +31,10 @@ function gerarProtocolo() {
   return `${ymd}-${rnd}`;
 }
 
+function formatarProtocolo(valor) {
+  return `SC-${valor}`;
+}
+
 function toast(msg, kind = "info") {
   const t = $("#toast");
   t.textContent = msg;
@@ -578,7 +582,7 @@ function initEtapa3() {
 }
 
 function showSuccessModal(protocolo) {
-  $("#modal-protocol").textContent = "SC-" + protocolo;
+  $("#modal-protocol").textContent = formatarProtocolo(protocolo);
   $("#success-modal").classList.add("show");
   $("#success-modal").setAttribute("aria-hidden", "false");
 }
