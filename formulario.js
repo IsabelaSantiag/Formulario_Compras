@@ -3,7 +3,7 @@
    ============================================================ */
 
 // URL do Google Apps Script Web App
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby_HZ9x1UK3tg77WJtZegS-ynQ3Cjjhkcc5vLdN1Di8TBdhUexXLw0wOQKG6KeZOT2c/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyYulpndvNuxgTBFl9QL4KkjFIZnNNyML_d3cuWVZKOFEnNOpGGHX_sz46W32wF5Hno/exec";
 
 // ============ ESTADO ============
 const state = {
