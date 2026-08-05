@@ -268,22 +268,16 @@ function onAddItem() {
     setError("i-qtd-embalagem", "Informe a quantidade por embalagem."); ok = false;
   }
   if (!item.similar) { setError("similar", "Informe se aceita similar."); ok = false; }
-  if (item.link1 && !validUrl(item.link1)) {setError("i-link1", "Informe uma URL válida."); 
-  ok = false; 
-} else {setError("i-link1", "");
-}
-  if (item.link2 && !validUrl(item.link2)) {setError("i-link2", "Informe uma URL válida."); 
-  ok = false; 
-} else {
-  setError("i-link2", "");
-}
+
+  if (item.link1 && !validUrl(item.link1)) { setError("i-link1", "Informe uma URL válida."); ok = false; }
+  if (item.link2 && !validUrl(item.link2)) { setError("i-link2", "Informe uma URL válida."); ok = false; }
+
   const extraInputs = document.querySelectorAll(".extra-link");
-  extraInputs.forEach((inp, idx) => {
+  extraInputs.forEach((inp) => {
     const val = inp.value.trim();
     if (val && !validUrl(val)) {
       inp.classList.add("invalid"); ok = false;
-    }
-    else {
+    } else {
       inp.classList.remove("invalid");
     }
   });
