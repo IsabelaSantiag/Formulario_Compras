@@ -270,6 +270,16 @@ function onAddItem() {
   if (!item.similar) { setError("similar", "Informe se aceita similar."); ok = false; }
   if (!validUrl(item.link1)) { setError("i-link1", "Informe uma URL válida."); ok = false; }
   if (!validUrl(item.link2)) { setError("i-link2", "Informe uma URL válida."); ok = false; }
+
+  const extraInputs = document.querySelectorAll(".extra-link");
+extraInputs.forEach((inp, idx) => {
+  const val = inp.value.trim();
+  if (val && !validUrl(val)) {inp.classList.add("invalid"); ok = false;
+  } 
+  else {inp.classList.remove("invalid");
+  }
+});
+
   if (!item.prioridade) { setError("prioridade", "Selecione a prioridade."); ok = false; }
   if (item.prioridade === "Alta" && !item.urgencia) { setError("i-urgencia", "Informe o motivo da urgência."); ok = false; }
 
